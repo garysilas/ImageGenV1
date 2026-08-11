@@ -13,7 +13,7 @@ _You are in charge. Every box below is a suggestion, not a gate: run any, skip a
 | --- | ----------------------------- | ---------- | ----------- |
 | 1   | Stack & architecture          | Foundation | in-progress |
 | 2   | Coding standards & tooling    | Foundation | done        |
-| 3   | Data model                    | Foundation | in-progress |
+| 3   | Data model                    | Foundation | done        |
 | 4   | Design system & UI foundation | Foundation | planned     |
 | 5   | First real generation         | Slice 1    | planned     |
 
@@ -48,11 +48,11 @@ Decide the data shape for a generation request and result, even if V1 only holds
 **Spec:** [0002](../specs/0002-data-model.md)
 
 - [x] Design it (spec): `/architect data model`
-- [ ] Build it: `/develop data model`
-  - [ ] Create the shared types in `lib/generation/types.ts` (AC-1, AC-2, AC-3, AC-4, AC-5)
-  - [ ] Add the validation helper in `lib/generation/validation.ts` (AC-1, AC-7)
-  - [ ] Add tests and run typecheck and tests (AC-1, AC-4, AC-5, AC-7)
-- [ ] Verify it: `/check verify data model`
+- [x] Build it: `/develop data model`
+  - [x] Create the shared types in `lib/generation/types.ts` (AC-1, AC-2, AC-3, AC-4, AC-5)
+  - [x] Add the validation helper in `lib/generation/validation.ts` (AC-1, AC-7)
+  - [x] Add tests and run typecheck and tests (AC-1, AC-4, AC-5, AC-7)
+- [x] Verify it: `/check verify data model`
 
 ### 4. Design system & UI foundation · needs a decision
 
