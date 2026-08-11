@@ -35,6 +35,7 @@ handler live in the same app; the route handler calls fal.ai's `flux/schnell` mo
 Vercel AI SDK's `generateImage`, keeping the `FAL_KEY` server side only.
 
 **Pros**:
+
 - One process, one dev command (`npm run dev`); nothing else to run or configure locally.
 - The AI SDK gives one call shape (`generateImage`) across providers, so trying OpenAI or Stability
   later is a model string change, not a rewrite.
@@ -42,6 +43,7 @@ Vercel AI SDK's `generateImage`, keeping the `FAL_KEY` server side only.
   call: fast feedback while the rest of the thread is still thin.
 
 **Cons**:
+
 - Framework specific: swapping Next.js itself later (not just the provider) means moving the API
   route and the UI together.
 - The AI SDK is one more dependency between the app and fal's raw API; a raw REST call would be
@@ -53,10 +55,12 @@ Same shape as Option 1, but call OpenAI's `gpt-image-2` directly (or through the
 provider) instead of fal.ai.
 
 **Pros**:
+
 - Also a single synchronous call, no job polling; simplest possible provider integration.
 - Widely documented, predictable per image pricing.
 
 **Cons**:
+
 - Slower to iterate against during development than fal's fastest tier (fal schnell is built for
   low latency; OpenAI's synchronous call is a few seconds, still fine, just not the fastest).
 - Fewer model choices if V1 later wants a specific visual style fal's catalog covers.
@@ -67,11 +71,13 @@ A frontend app and a standalone backend service, run together locally, each with
 command (or a concurrently script).
 
 **Pros**:
+
 - A cleaner boundary if the backend is ever expected to grow into its own service, or serve a
   second client.
 - Framework agnostic backend; not tied to Next.js conventions.
 
 **Cons**:
+
 - Two processes and two dev commands (or a wrapper script) for no benefit at this size; the scope
   is explicit that history, accounts, and multi client support are all deferred.
 - More boilerplate for the same one endpoint Option 1 gets from a single Next.js route handler.
@@ -106,38 +112,40 @@ save; adding persistence now would be building for a requirement that does not e
 
 ## Proposed stack
 
-| Layer | Choice | Reason |
-|---|---|---|
-| Language | TypeScript on Node.js 24 LTS | Typed, current LTS runtime, one language across frontend and backend |
-| Framework | Next.js 16 (App Router) | Single app, single dev command, built in API routes keep the provider key server side |
-| Application architecture | Monolith: one Next.js process, no separate backend service | Only one endpoint is needed; a service split has no bottleneck to justify it yet |
-| Image generation provider | fal.ai, `fal-ai/flux/schnell` model | Synchronous feel through the AI SDK, fastest available tier, good enough quality for a first real generation |
-| Provider integration | Vercel AI SDK (`ai` package) + `@ai-sdk/fal` | One call shape (`generateImage`) that survives a later provider swap |
-| API shape | One Route Handler, `POST /api/generate`, called with `fetch` | Explicit, simple to wrap in loading and error states |
-| Persistence | None; the browser holds the current prompt, status, and result in memory only | Matches the scope: history and save are explicitly deferred |
-| Auth | None | Local single user tool; no multi user concept exists yet |
-| Package manager | npm (ships with Node.js) | One fewer tool to install while learning the workflow |
-| Hosting | None; local dev only (`npm run dev`) | Deployment is explicitly out of scope for V1 |
-| Observability | Console logging (`console.error` on failure) plus an error state shown in the UI | No one else reads logs on a local single user tool |
-| Secrets | `FAL_KEY` in `.env.local`, gitignored | Standard Next.js convention; never bundled into client code |
-| React version | React 19 (Next.js 16's bundled default) | No reason to pin a different version; take the framework's own default |
-| TypeScript config | Strict mode on (`"strict": true`), no path aliases needed at this size | Catches null/undefined bugs early; a single small app has no aliasing to gain from |
-| Default image size | Square, 1024x1024 | The simplest fixed choice for V1; aspect ratio as a prompt control is explicitly deferred to the `First real generation` spec |
-| `/api/generate` error shape | JSON `{ error: string }`, `400` for a missing/invalid prompt, `502` for a fal.ai failure, `200` with `{ imageUrl: string }` on success | Gives the UI's error state a status code to branch on without inventing one at build time |
-| fal.ai call timeout | 30 second timeout, no automatic retry | `flux/schnell` targets low latency; 30s is generous headroom without hanging the UI on a stuck provider call. Retrying a generation call risks a duplicate charge for no guaranteed benefit; V1 surfaces the failure and lets the user resend instead |
-| CORS | None configured; the API route is same origin only (UI and route share one Next.js app) | Nothing outside this app calls the route in V1; explicit CORS handling is a non-issue until a second client exists |
-| Loading state | A boolean `isGenerating` flag in the page's React state, set for the duration of the fetch | The whole flow is one in flight request at a time; no need for a richer progress model |
-| `FAL_KEY` validation | Route handler checks `process.env.FAL_KEY` is set at request time and returns `502` with a clear message if missing | Fails loudly during local dev setup instead of a confusing provider error |
+| Layer                       | Choice                                                                                                                                 | Reason                                                                                                                                                                                                                                                |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Language                    | TypeScript on Node.js 24 LTS                                                                                                           | Typed, current LTS runtime, one language across frontend and backend                                                                                                                                                                                  |
+| Framework                   | Next.js 16 (App Router)                                                                                                                | Single app, single dev command, built in API routes keep the provider key server side                                                                                                                                                                 |
+| Application architecture    | Monolith: one Next.js process, no separate backend service                                                                             | Only one endpoint is needed; a service split has no bottleneck to justify it yet                                                                                                                                                                      |
+| Image generation provider   | fal.ai, `fal-ai/flux/schnell` model                                                                                                    | Synchronous feel through the AI SDK, fastest available tier, good enough quality for a first real generation                                                                                                                                          |
+| Provider integration        | Vercel AI SDK (`ai` package) + `@ai-sdk/fal`                                                                                           | One call shape (`generateImage`) that survives a later provider swap                                                                                                                                                                                  |
+| API shape                   | One Route Handler, `POST /api/generate`, called with `fetch`                                                                           | Explicit, simple to wrap in loading and error states                                                                                                                                                                                                  |
+| Persistence                 | None; the browser holds the current prompt, status, and result in memory only                                                          | Matches the scope: history and save are explicitly deferred                                                                                                                                                                                           |
+| Auth                        | None                                                                                                                                   | Local single user tool; no multi user concept exists yet                                                                                                                                                                                              |
+| Package manager             | npm (ships with Node.js)                                                                                                               | One fewer tool to install while learning the workflow                                                                                                                                                                                                 |
+| Hosting                     | None; local dev only (`npm run dev`)                                                                                                   | Deployment is explicitly out of scope for V1                                                                                                                                                                                                          |
+| Observability               | Console logging (`console.error` on failure) plus an error state shown in the UI                                                       | No one else reads logs on a local single user tool                                                                                                                                                                                                    |
+| Secrets                     | `FAL_KEY` in `.env.local`, gitignored                                                                                                  | Standard Next.js convention; never bundled into client code                                                                                                                                                                                           |
+| React version               | React 19 (Next.js 16's bundled default)                                                                                                | No reason to pin a different version; take the framework's own default                                                                                                                                                                                |
+| TypeScript config           | Strict mode on (`"strict": true`), no path aliases needed at this size                                                                 | Catches null/undefined bugs early; a single small app has no aliasing to gain from                                                                                                                                                                    |
+| Default image size          | Square, 1024x1024                                                                                                                      | The simplest fixed choice for V1; aspect ratio as a prompt control is explicitly deferred to the `First real generation` spec                                                                                                                         |
+| `/api/generate` error shape | JSON `{ error: string }`, `400` for a missing/invalid prompt, `502` for a fal.ai failure, `200` with `{ imageUrl: string }` on success | Gives the UI's error state a status code to branch on without inventing one at build time                                                                                                                                                             |
+| fal.ai call timeout         | 30 second timeout, no automatic retry                                                                                                  | `flux/schnell` targets low latency; 30s is generous headroom without hanging the UI on a stuck provider call. Retrying a generation call risks a duplicate charge for no guaranteed benefit; V1 surfaces the failure and lets the user resend instead |
+| CORS                        | None configured; the API route is same origin only (UI and route share one Next.js app)                                                | Nothing outside this app calls the route in V1; explicit CORS handling is a non-issue until a second client exists                                                                                                                                    |
+| Loading state               | A boolean `isGenerating` flag in the page's React state, set for the duration of the fetch                                             | The whole flow is one in flight request at a time; no need for a richer progress model                                                                                                                                                                |
+| `FAL_KEY` validation        | Route handler checks `process.env.FAL_KEY` is set at request time and returns `502` with a clear message if missing                    | Fails loudly during local dev setup instead of a confusing provider error                                                                                                                                                                             |
 
 ## Consequences
 
 **Positive**:
+
 - Fastest path from zero to a real generated image: one app, one provider call, one endpoint.
 - Swapping the image provider later (Stability, OpenAI) is a model string change under the AI SDK,
   not a rewrite of the call site.
 - No infrastructure to operate locally beyond `npm install` and `npm run dev`.
 
 **Negative / tradeoffs**:
+
 - No persistence means a page refresh loses the current generation; acceptable for V1, revisited
   in the Data model spec.
 - fal.ai's `flux/schnell` favors speed over maximum image quality; a later slice may want a higher
@@ -146,6 +154,7 @@ save; adding persistence now would be building for a requirement that does not e
   site needs rewriting against fal's raw REST shape.
 
 **Neutral**:
+
 - Coding standards and tooling (lint, format, `pre-commit`) are captured separately once the real
   project exists (`Coding standards & tooling`, this scope's next foundation item).
 - The CSS and component approach is deliberately left to the `Design system & UI foundation` spec,
@@ -154,27 +163,30 @@ save; adding persistence now would be building for a requirement that does not e
 ## Follow-up
 
 - [ ] Installed: `ai-sdk` (`vercel/ai`), `fal-models-catalog` and `fal-prompting`
-  (`fal-ai-community/skills`), plus `migrate-ai-sdk-v6-to-v7` which came bundled with the `ai-sdk`
-  skill. None are yet referenced in a root `AGENTS.md` (the project has none yet); `/audit` should
-  add a `## Agent skills` section pointing to them once the scaffold exists.
+      (`fal-ai-community/skills`), plus `migrate-ai-sdk-v6-to-v7` which came bundled with the `ai-sdk`
+      skill. None are yet referenced in a root `AGENTS.md` (the project has none yet); `/audit` should
+      add a `## Agent skills` section pointing to them once the scaffold exists.
 - [x] Connect the fal.ai MCP server (`mcp.fal.ai`): done, connected by the engineer directly in
-  their agent's MCP settings.
+      their agent's MCP settings.
 - [ ] Revisit the image provider and model choice once V1 is working end to end; `flux/schnell`
-  was chosen for speed, not final visual quality.
+      was chosen for speed, not final visual quality.
 
 ## References
 
 **Project sources** (verifiable, in this repo):
+
 - `docs/scope/scope.md`, the V1 boundary and the "Open product decisions" note that the provider
   and API shape resolve here.
 
 **Practices & standards**:
+
 - Keep the provider API key server side, never shipped to the client (basis: standard secrets
   handling for any third party API key in a web app).
 - Monolith first: no service split without a measured bottleneck (basis: monolith first
   principle for small teams and early stage products).
 
 **Links** (web verified during the Stage (c) landscape check):
+
 - OpenAI Images API guide: https://developers.openai.com/api/docs/guides/image-generation
 - OpenAI pricing: https://developers.openai.com/api/docs/pricing
 - Stability AI pricing: https://platform.stability.ai/pricing

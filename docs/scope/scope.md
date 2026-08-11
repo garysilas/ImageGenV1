@@ -9,13 +9,13 @@ _You are in charge. Every box below is a suggestion, not a gate: run any, skip a
 
 ## At a glance
 
-| # | Feature | Phase | Status |
-|---|---------|-------|--------|
-| 1 | Stack & architecture | Foundation | in-progress |
-| 2 | Coding standards & tooling | Foundation | planned |
-| 3 | Data model | Foundation | planned |
-| 4 | Design system & UI foundation | Foundation | planned |
-| 5 | First real generation | Slice 1 | planned |
+| #   | Feature                       | Phase      | Status      |
+| --- | ----------------------------- | ---------- | ----------- |
+| 1   | Stack & architecture          | Foundation | in-progress |
+| 2   | Coding standards & tooling    | Foundation | done        |
+| 3   | Data model                    | Foundation | in-progress |
+| 4   | Design system & UI foundation | Foundation | planned     |
+| 5   | First real generation         | Slice 1    | planned     |
 
 ## Foundations
 
@@ -37,15 +37,22 @@ Capture conventions and tooling choices from the real scaffolded project, then i
 **Done when:** root `AGENTS.md` reflects the real stack, and lint, format, and `pre-commit` run clean.
 
 - [x] Capture conventions and tooling choices: `/audit`
-- [ ] Install the tooling: `/develop tooling`
+- [x] Install the tooling: `/develop tooling`
 
-### 3. Data model · needs a decision
+### 3. Data model
 
 Decide the data shape for a generation request and result, even if V1 only holds the current generation briefly. A clear shape keeps later history from forcing a breaking change.
 
 **Done when:** the data shape supports the prompt, settings, result, and status without breaking later features.
 
-- [ ] Design it (spec): `/architect data model`
+**Spec:** [0002](../specs/0002-data-model.md)
+
+- [x] Design it (spec): `/architect data model`
+- [ ] Build it: `/develop data model`
+  - [ ] Create the shared types in `lib/generation/types.ts` (AC-1, AC-2, AC-3, AC-4, AC-5)
+  - [ ] Add the validation helper in `lib/generation/validation.ts` (AC-1, AC-7)
+  - [ ] Add tests and run typecheck and tests (AC-1, AC-4, AC-5, AC-7)
+- [ ] Verify it: `/check verify data model`
 
 ### 4. Design system & UI foundation · needs a decision
 
