@@ -1,7 +1,7 @@
 # 0002. Generation data model
 
 **Date**: 2026-08-11
-**Status**: Proposed
+**Status**: In Progress
 
 ## Summary
 

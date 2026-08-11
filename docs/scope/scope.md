@@ -48,10 +48,10 @@ Decide the data shape for a generation request and result, even if V1 only holds
 **Spec:** [0002](../specs/0002-data-model.md)
 
 - [x] Design it (spec): `/architect data model`
-- [ ] Build it: `/develop data model`
-  - [ ] Create the shared types in `lib/generation/types.ts` (AC-1, AC-2, AC-3, AC-4, AC-5)
-  - [ ] Add the validation helper in `lib/generation/validation.ts` (AC-1, AC-7)
-  - [ ] Add tests and run typecheck and tests (AC-1, AC-4, AC-5, AC-7)
+- [x] Build it: `/develop data model`
+  - [x] Create the shared types in `lib/generation/types.ts` (AC-1, AC-2, AC-3, AC-4, AC-5)
+  - [x] Add the validation helper in `lib/generation/validation.ts` (AC-1, AC-7)
+  - [x] Add tests and run typecheck and tests (AC-1, AC-4, AC-5, AC-7)
 - [ ] Verify it: `/check verify data model`
 
 ### 4. Design system & UI foundation · needs a decision
