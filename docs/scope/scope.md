@@ -14,7 +14,7 @@ _You are in charge. Every box below is a suggestion, not a gate: run any, skip a
 | 1   | Stack & architecture          | Foundation | in-progress |
 | 2   | Coding standards & tooling    | Foundation | done        |
 | 3   | Data model                    | Foundation | done        |
-| 4   | Design system & UI foundation | Foundation | planned     |
+| 4   | Design system & UI foundation | Foundation | in-progress |
 | 5   | First real generation         | Slice 1    | planned     |
 
 ## Foundations
@@ -54,13 +54,15 @@ Decide the data shape for a generation request and result, even if V1 only holds
   - [x] Add tests and run typecheck and tests (AC-1, AC-4, AC-5, AC-7)
 - [x] Verify it: `/check verify data model`
 
-### 4. Design system & UI foundation · needs a decision
+### 4. Design system & UI foundation
 
 Define the visual language, layout primitives, base components, and the main application shell. This gives the first slice a cohesive surface to build on.
 
 **Done when:** `design.md` covers the visual direction, layout, spacing, and base components, and base components handle focus and keyboard.
 
-- [ ] Design it (spec): `/architect design system & UI foundation`
+**Spec:** [0003](../specs/0003-design-system-ui-foundation.md)
+
+- [x] Design it (spec): `/architect design system & UI foundation`
 
 ## Slice 1: First real generation
 
