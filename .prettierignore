@@ -4,6 +4,8 @@ out
 dist
 build
 coverage
+test-results
+.playwright-mcp
 .agents
 *.min.js
 *.min.css

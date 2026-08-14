@@ -12,6 +12,12 @@
 
 # testing
 /coverage
+/test-results/
+/.playwright-mcp/
+/design-foundation-*.png
+/design-foundation-*.yml
+/verify-ui-foundation-*.png
+/verify-ui-foundation-*.yml
 
 # next.js
 /.next/
