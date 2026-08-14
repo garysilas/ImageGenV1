@@ -1,38 +1,85 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ImageGen
 
-## Getting Started
+ImageGen is a local, single user creative canvas for generating one image from a text prompt. It uses Next.js, the Vercel AI SDK, and fal.ai's `fal-ai/flux/schnell` image model.
 
-Image generation needs a fal.ai API key. Copy `.env.local.example` to `.env.local` and set `FAL_KEY` (create a key at [fal.ai/dashboard/keys](https://fal.ai/dashboard/keys)). The key is read only by the server route and is never sent to the browser. Without it, the app still runs but generation returns a setup error.
+## Features
 
-Then, run the development server:
+- Generate a 1024 × 1024 image from a prompt of up to 1,000 characters
+- Submit with the Generate button, Command Enter, or Control Enter
+- See loading, validation, configuration, and provider failure states
+- Regenerate an image from the same prompt
+- Start from example prompts
+- Switch between light and dark themes, with the selection saved locally
+- Use accessible semantic controls, visible focus states, inline errors, and descriptive image alternative text
+
+## Requirements
+
+- Node.js 24 LTS, as specified in `.nvmrc`
+- npm
+- A fal.ai API key
+
+## Setup
+
+Install dependencies:
+
+```bash
+npm install
+```
+
+Create your local environment file and add a fal.ai key:
+
+```bash
+cp .env.local.example .env.local
+```
+
+Set `FAL_KEY` in `.env.local`. Create a key in the [fal.ai dashboard](https://fal.ai/dashboard/keys).
+
+```dotenv
+FAL_KEY=your_fal_ai_key
+```
+
+`FAL_KEY` is read only by the server side `POST /api/generate` route and is never sent to the browser. Without it, the app runs normally but generation explains how to configure the key.
+
+## Run locally
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Enter a prompt, then select **Generate**. The generated image appears in the result frame. Use **Regenerate** to create another image from the same prompt.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Quality checks
 
-## Learn More
+```bash
+npm run format:check
+npm run lint
+npm run typecheck
+npm test
+npm run build
+```
 
-To learn more about Next.js, take a look at the following resources:
+Browser coverage uses Playwright:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+npx playwright test
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Architecture
 
-## Deploy on Vercel
+ImageGen is a single Next.js 16 App Router application. The browser sends a same origin `POST /api/generate` request containing a validated prompt. The route validates the request, verifies `FAL_KEY`, requests one image from fal.ai through the Vercel AI SDK, and returns either image data or a JSON error response.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Generated results are kept in client memory only. Image history, accounts, persistence, downloads, and multiple providers are intentionally outside this first version.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Project structure
+
+```text
+app/
+  api/generate/       Server route for image generation
+  imagegen/           ImageGen UI components and styles
+lib/generation/       Shared types, validation, and messages
+test/                 Vitest unit and component tests
+e2e/                  Playwright browser tests
+docs/specs/           Architecture and feature specifications
+```

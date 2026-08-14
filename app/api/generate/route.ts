@@ -54,10 +54,10 @@ export async function POST(request: Request) {
 
     return Response.json(response);
   } catch (error) {
-    console.error(
-      'Image generation provider call failed:',
-      error instanceof Error ? error.name : 'unknown error'
-    );
+    console.error('Image generation provider call failed:', {
+      name: error instanceof Error ? error.name : 'unknown error',
+      statusCode: (error as { statusCode?: number } | null)?.statusCode,
+    });
     return jsonError(502, GENERATION_FAILED_MESSAGE);
   }
 }

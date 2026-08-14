@@ -18,6 +18,8 @@
 /design-foundation-*.yml
 /verify-ui-foundation-*.png
 /verify-ui-foundation-*.yml
+/verify-first-generation-*.png
+/verify-first-generation-*.yml
 
 # next.js
 /.next/
