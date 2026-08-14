@@ -86,7 +86,7 @@ The thinnest real thread: a prompt area, a call to the chosen image generation p
   - [x] Install the provider SDK packages and build the validated server route (AC-2, AC-5, AC-6)
   - [x] Connect the composer, loading state, result frame, and Regenerate action to one client state flow (AC-1, AC-2, AC-3, AC-4, AC-6)
   - [x] Add validation, keyboard, accessibility, route, and mocked provider tests (AC-1, AC-5, AC-7)
-- [ ] Verify it: `/check verify first real generation`
+- [x] Verify it: `/check verify first real generation`
 - [ ] Test it: `/test first real generation`
 
 ## Open product decisions
