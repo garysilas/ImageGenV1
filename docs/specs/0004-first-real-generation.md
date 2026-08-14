@@ -1,7 +1,7 @@
 # 0004. First real generation
 
 **Date**: 2026-08-13
-**Status**: Proposed
+**Status**: In Progress
 
 ## Summary
 

@@ -1,5 +1,7 @@
 export const DEFAULT_IMAGE_SIZE = '1024x1024' as const;
 
+export const PROMPT_MAX_LENGTH = 1000;
+
 export type ImageSize = typeof DEFAULT_IMAGE_SIZE;
 
 export type GenerationOptions = {

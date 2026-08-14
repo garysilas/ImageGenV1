@@ -2,7 +2,9 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 
 ## Getting Started
 
-First, run the development server:
+Image generation needs a fal.ai API key. Copy `.env.local.example` to `.env.local` and set `FAL_KEY` (create a key at [fal.ai/dashboard/keys](https://fal.ai/dashboard/keys)). The key is read only by the server route and is never sent to the browser. Without it, the app still runs but generation returns a setup error.
+
+Then, run the development server:
 
 ```bash
 npm run dev

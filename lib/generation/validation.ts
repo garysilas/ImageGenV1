@@ -1,5 +1,6 @@
 import {
   DEFAULT_IMAGE_SIZE,
+  PROMPT_MAX_LENGTH,
   type GenerationErrorResponse,
   type GenerationOptions,
   type ImageSize,
@@ -25,7 +26,14 @@ export function validateGenerationRequest(input: unknown): ValidationResult {
   const trimmedPrompt = prompt.trim();
 
   if (trimmedPrompt.length === 0) {
-    return { ok: false, error: 'Prompt cannot be empty.' };
+    return { ok: false, error: 'Please enter a prompt to generate an image.' };
+  }
+
+  if (trimmedPrompt.length > PROMPT_MAX_LENGTH) {
+    return {
+      ok: false,
+      error: `Prompt must be ${PROMPT_MAX_LENGTH} characters or fewer.`,
+    };
   }
 
   const requestedSize =
