@@ -1,0 +1,25 @@
+.button {
+  display: inline-flex;
+  min-height: var(--size-control);
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-control);
+  background: var(--color-action-primary);
+  color: #ffffff;
+  font-size: var(--font-size-label);
+  font-weight: 700;
+  line-height: var(--line-height-tight);
+  transition:
+    background var(--duration-fast) var(--ease-standard),
+    opacity var(--duration-fast) var(--ease-standard);
+}
+
+.button:hover:not(:disabled) {
+  background: var(--color-action-hover);
+}
+
+.button:disabled {
+  background: var(--color-raised);
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+}

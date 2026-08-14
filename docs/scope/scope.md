@@ -14,8 +14,8 @@ _You are in charge. Every box below is a suggestion, not a gate: run any, skip a
 | 1   | Stack & architecture          | Foundation | in-progress |
 | 2   | Coding standards & tooling    | Foundation | done        |
 | 3   | Data model                    | Foundation | done        |
-| 4   | Design system & UI foundation | Foundation | in-progress |
-| 5   | First real generation         | Slice 1    | planned     |
+| 4   | Design system & UI foundation | Foundation | done        |
+| 5   | First real generation         | Slice 1    | in-progress |
 
 ## Foundations
 
@@ -63,16 +63,30 @@ Define the visual language, layout primitives, base components, and the main app
 **Spec:** [0003](../specs/0003-design-system-ui-foundation.md)
 
 - [x] Design it (spec): `/architect design system & UI foundation`
+- [x] Build it: `/develop design system & UI foundation`
+  - [x] Create `design.md`, tokenized global styles, fonts, and theme persistence (AC-1, AC-2, AC-3, AC-4, AC-9)
+  - [x] Add accessible ImageGen components and shell states (AC-5, AC-6, AC-7, AC-8)
+  - [x] Add component tests and run local checks (AC-1, AC-5, AC-7, AC-8)
+- [x] Verify it: `/check verify design system & UI foundation`
+- [ ] Test it: `/test design system & UI foundation`
 
 ## Slice 1: First real generation
 
-### 5. First real generation · needs a decision · Beta
+### 5. First real generation · Beta
 
 The thinnest real thread: a prompt area, a call to the chosen image generation provider, and a result view with loading and error states. V1 stops at display and a simple regenerate. History, save, and variations are out.
 
 **Done when:** a user can enter a prompt, send it to the chosen provider, and see a generated image with clear loading and error states.
 
-- [ ] Design it (spec): `/architect first real generation`
+**Spec:** [0004](../specs/0004-first-real-generation.md)
+
+- [x] Design it (spec): `/architect first real generation`
+- [ ] Build it: `/develop first real generation`
+  - [ ] Install the provider SDK packages and build the validated server route (AC-2, AC-5, AC-6)
+  - [ ] Connect the composer, loading state, result frame, and Regenerate action to one client state flow (AC-1, AC-2, AC-3, AC-4, AC-6)
+  - [ ] Add validation, keyboard, accessibility, route, and mocked provider tests (AC-1, AC-5, AC-7)
+- [ ] Verify it: `/check verify first real generation`
+- [ ] Test it: `/test first real generation`
 
 ## Open product decisions
 

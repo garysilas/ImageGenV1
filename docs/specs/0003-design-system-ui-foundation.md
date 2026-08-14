@@ -1,7 +1,7 @@
 # 0003. Design system and UI foundation
 
 **Date**: 2026-08-13
-**Status**: Proposed
+**Status**: Accepted
 
 ## Summary
 
@@ -105,9 +105,9 @@ The product needs a recognizable visual language, but it does not need a large d
 | Text    | primary        | `#201F22`                           | `#F5F3F8`  | headings and control labels      |
 | Text    | muted          | `#67636B`                           | `#B7B2BC`  | helper copy and counts           |
 | Border  | default        | `#DED9E2`                           | `#3A373F`  | control and frame borders        |
-| Action  | primary        | `#655EED`                           | `#655EED`  | Generate, focus, selected switch |
-| Action  | hover          | `#7B75F2`                           | `#7B75F2`  | pointer hover                    |
-| Status  | error          | `#E15858`                           | `#E15858`  | invalid prompt text and border   |
+| Action  | primary        | `#625AE8`                           | `#655EED`  | Generate, focus, selected switch |
+| Action  | hover          | `#5C55DF`                           | `#5C55DF`  | pointer hover                    |
+| Status  | error          | `#B42318`                           | `#FF8585`  | invalid prompt text and border   |
 | Layout  | spacing        | 4, 8, 12, 16, 24, 32, 48, 64 pixels | same       | gaps and padding                 |
 | Layout  | control radius | 8 pixels                            | 8 pixels   | buttons, toggle, and chips       |
 | Layout  | surface radius | 16 pixels                           | 16 pixels  | composer and result frame        |
