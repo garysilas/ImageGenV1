@@ -2,6 +2,9 @@ import { expect, test } from '@playwright/test';
 
 test.describe('ImageGen design foundation', () => {
   test('moves from an example prompt to the loading canvas', async ({ page }) => {
+    await page.route('**/api/generate', () => {
+      // Never fulfills: the request stays in flight so the loading state persists.
+    });
     await page.goto('/');
 
     const prompt = page.getByLabel('Describe the image you want to create');
@@ -27,6 +30,6 @@ test.describe('ImageGen design foundation', () => {
     await expect(prompt).toHaveValue('   ');
     await expect(prompt).toHaveAttribute('aria-invalid', 'true');
     await expect(prompt).toHaveAttribute('aria-describedby', 'prompt-hint prompt-error');
-    await expect(page.getByText('Prompt cannot be empty.')).toBeVisible();
+    await expect(page.getByText('Please enter a prompt to generate an image.')).toBeVisible();
   });
 });

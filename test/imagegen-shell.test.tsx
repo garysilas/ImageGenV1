@@ -1,8 +1,9 @@
-import { act, cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ImageGenShell } from '../app/imagegen/imagegen-shell';
 import { ResultFrame } from '../app/imagegen/result-frame';
+import { GENERATION_FAILED_MESSAGE, MISSING_FAL_KEY_MESSAGE } from '../lib/generation/messages';
 import { DEFAULT_IMAGE_SIZE, type GenerationState } from '../lib/generation/types';
 
 function stubSystemTheme(matches: boolean) {
@@ -14,6 +15,22 @@ function stubSystemTheme(matches: boolean) {
       removeEventListener: vi.fn(),
     }))
   );
+}
+
+function successResponse(imageUrl = 'https://example.com/image.png') {
+  return Response.json(
+    {
+      imageUrl,
+      id: 'result-1',
+      createdAt: '2026-08-14T00:00:00.000Z',
+      options: { size: DEFAULT_IMAGE_SIZE },
+    },
+    { status: 200 }
+  );
+}
+
+function errorResponse(error: string, status: number) {
+  return Response.json({ error }, { status });
 }
 
 async function renderShell() {
@@ -31,6 +48,10 @@ describe('ImageGen design foundation', () => {
     window.localStorage.clear();
     document.documentElement.className = '';
     stubSystemTheme(false);
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => new Promise<Response>(() => {}))
+    );
   });
 
   afterEach(() => {
@@ -84,7 +105,9 @@ describe('ImageGen design foundation', () => {
     await user.click(screen.getByRole('button', { name: 'Generate' }));
 
     expect((composer as HTMLTextAreaElement).value).toBe('   ');
-    expect(screen.getByRole('alert').textContent).toBe('Prompt cannot be empty.');
+    expect(screen.getByRole('alert').textContent).toBe(
+      'Please enter a prompt to generate an image.'
+    );
     expect(composer.getAttribute('aria-invalid')).toBe('true');
     expect(composer.getAttribute('aria-describedby')).toBe('prompt-hint prompt-error');
   });
@@ -128,6 +151,17 @@ describe('ImageGen design foundation', () => {
     expect(screen.getByRole('status')).toBeTruthy();
   });
 
+  it('creates a new line with Enter alone instead of submitting', async () => {
+    const user = userEvent.setup();
+    await renderShell();
+    const composer = screen.getByLabelText('Describe the image you want to create');
+
+    await user.type(composer, 'First line{Enter}Second line');
+
+    expect((composer as HTMLTextAreaElement).value).toBe('First line\nSecond line');
+    expect(vi.mocked(fetch)).not.toHaveBeenCalled();
+  });
+
   it('exposes all controls in the shell to keyboard navigation', async () => {
     const user = userEvent.setup();
     await renderShell();
@@ -167,8 +201,180 @@ describe('ImageGen design foundation', () => {
       },
     };
 
-    render(<ResultFrame state={state} />);
+    render(<ResultFrame onRegenerate={() => {}} state={state} />);
 
     expect(screen.getByAltText('Generated image: A softly lit studio portrait')).toBeTruthy();
+  });
+
+  it('truncates the generated image alternative text prompt at 200 characters', () => {
+    const longPrompt = 'a'.repeat(300);
+    const state: GenerationState = {
+      status: 'success',
+      result: {
+        id: 'result-1',
+        prompt: longPrompt,
+        options: { size: DEFAULT_IMAGE_SIZE },
+        status: 'success',
+        imageUrl: 'https://example.com/image.png',
+        createdAt: '2026-08-13T00:00:00.000Z',
+      },
+    };
+
+    render(<ResultFrame onRegenerate={() => {}} state={state} />);
+
+    expect(screen.getByAltText(`Generated image: ${'a'.repeat(200)}`)).toBeTruthy();
+  });
+});
+
+describe('ImageGen generation flow', () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+    document.documentElement.className = '';
+    stubSystemTheme(false);
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+  });
+
+  it('sends the trimmed prompt and renders the returned image', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(successResponse());
+    vi.stubGlobal('fetch', fetchMock);
+    const user = userEvent.setup();
+    await renderShell();
+    const composer = screen.getByLabelText('Describe the image you want to create');
+
+    await user.type(composer, '  a red apple  ');
+    await user.click(screen.getByRole('button', { name: 'Generate' }));
+
+    expect(await screen.findByAltText('Generated image: a red apple')).toBeTruthy();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock).toHaveBeenCalledWith('/api/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt: 'a red apple' }),
+    });
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  it('does not send a request for an empty or overlong prompt', async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    const user = userEvent.setup();
+    await renderShell();
+    const composer = screen.getByLabelText('Describe the image you want to create');
+
+    await user.click(screen.getByRole('button', { name: 'Generate' }));
+    expect(screen.getByRole('alert').textContent).toBe(
+      'Please enter a prompt to generate an image.'
+    );
+
+    fireEvent.change(composer, { target: { value: 'a'.repeat(1001) } });
+    await user.click(screen.getByRole('button', { name: 'Generate' }));
+
+    expect(screen.getByRole('alert').textContent).toBe('Prompt must be 1000 characters or fewer.');
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('regenerates with the preserved prompt and replaces the earlier image', async () => {
+    let resolveSecond: ((response: Response) => void) | undefined;
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(successResponse('https://example.com/first.png'))
+      .mockImplementationOnce(
+        () =>
+          new Promise<Response>((resolve) => {
+            resolveSecond = resolve;
+          })
+      );
+    vi.stubGlobal('fetch', fetchMock);
+    const user = userEvent.setup();
+    await renderShell();
+    const composer = screen.getByLabelText('Describe the image you want to create');
+
+    await user.type(composer, 'a red apple');
+    await user.click(screen.getByRole('button', { name: 'Generate' }));
+    expect((await screen.findByRole('img')).getAttribute('src')).toBe(
+      'https://example.com/first.png'
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Regenerate' }));
+
+    expect(screen.getByRole('status').textContent).toBe('Creating your image');
+    expect(screen.queryByRole('img')).toBeNull();
+    expect((composer as HTMLTextAreaElement).disabled).toBe(true);
+
+    await act(async () => {
+      resolveSecond?.(successResponse('https://example.com/second.png'));
+    });
+
+    expect((await screen.findByRole('img')).getAttribute('src')).toBe(
+      'https://example.com/second.png'
+    );
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock).toHaveBeenLastCalledWith('/api/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt: 'a red apple' }),
+    });
+  });
+
+  it('shows the retry message, preserves the prompt, and empties the frame on provider failure', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(errorResponse(GENERATION_FAILED_MESSAGE, 502));
+    vi.stubGlobal('fetch', fetchMock);
+    const user = userEvent.setup();
+    await renderShell();
+    const composer = screen.getByLabelText('Describe the image you want to create');
+
+    await user.type(composer, 'a red apple');
+    await user.click(screen.getByRole('button', { name: 'Generate' }));
+
+    expect((await screen.findByRole('alert')).textContent).toBe(GENERATION_FAILED_MESSAGE);
+    expect((composer as HTMLTextAreaElement).value).toBe('a red apple');
+    expect(screen.getByText('Your image will appear here')).toBeTruthy();
+    expect((composer as HTMLTextAreaElement).disabled).toBe(false);
+
+    await user.type(composer, 's');
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('shows the setup message when generation is not configured', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(errorResponse(MISSING_FAL_KEY_MESSAGE, 502));
+    vi.stubGlobal('fetch', fetchMock);
+    const user = userEvent.setup();
+    await renderShell();
+    const composer = screen.getByLabelText('Describe the image you want to create');
+
+    await user.type(composer, 'a red apple');
+    await user.click(screen.getByRole('button', { name: 'Generate' }));
+
+    expect((await screen.findByRole('alert')).textContent).toBe(MISSING_FAL_KEY_MESSAGE);
+  });
+
+  it('shows the retry message for a malformed success response', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(Response.json({}, { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+    const user = userEvent.setup();
+    await renderShell();
+    const composer = screen.getByLabelText('Describe the image you want to create');
+
+    await user.type(composer, 'a red apple');
+    await user.click(screen.getByRole('button', { name: 'Generate' }));
+
+    expect((await screen.findByRole('alert')).textContent).toBe(GENERATION_FAILED_MESSAGE);
+  });
+
+  it('shows the retry message for a browser network failure', async () => {
+    const fetchMock = vi.fn().mockRejectedValue(new TypeError('fetch failed'));
+    vi.stubGlobal('fetch', fetchMock);
+    const user = userEvent.setup();
+    await renderShell();
+    const composer = screen.getByLabelText('Describe the image you want to create');
+
+    await user.type(composer, 'a red apple');
+    await user.click(screen.getByRole('button', { name: 'Generate' }));
+
+    expect((await screen.findByRole('alert')).textContent).toBe(GENERATION_FAILED_MESSAGE);
   });
 });

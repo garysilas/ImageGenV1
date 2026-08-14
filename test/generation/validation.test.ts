@@ -76,7 +76,7 @@ describe('validateGenerationRequest', () => {
 
     expect(result).toEqual({
       ok: false,
-      error: 'Prompt cannot be empty.',
+      error: 'Please enter a prompt to generate an image.',
     });
   });
 
@@ -85,7 +85,36 @@ describe('validateGenerationRequest', () => {
 
     expect(result).toEqual({
       ok: false,
-      error: 'Prompt cannot be empty.',
+      error: 'Please enter a prompt to generate an image.',
+    });
+  });
+
+  it('accepts a prompt of exactly 1000 characters', () => {
+    const result = validateGenerationRequest({ prompt: 'a'.repeat(1000) });
+
+    expect(result).toEqual({
+      ok: true,
+      prompt: 'a'.repeat(1000),
+      options: { size: DEFAULT_IMAGE_SIZE },
+    });
+  });
+
+  it('rejects a prompt longer than 1000 characters', () => {
+    const result = validateGenerationRequest({ prompt: 'a'.repeat(1001) });
+
+    expect(result).toEqual({
+      ok: false,
+      error: 'Prompt must be 1000 characters or fewer.',
+    });
+  });
+
+  it('measures the length limit after trimming', () => {
+    const result = validateGenerationRequest({ prompt: `  ${'a'.repeat(1000)}  ` });
+
+    expect(result).toEqual({
+      ok: true,
+      prompt: 'a'.repeat(1000),
+      options: { size: DEFAULT_IMAGE_SIZE },
     });
   });
 

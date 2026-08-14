@@ -34,10 +34,38 @@
   animation: pulse var(--duration-fast) var(--ease-standard) infinite alternate;
 }
 
+.result {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
 .image {
   width: 100%;
   height: 100%;
+  border-radius: var(--radius-control);
   object-fit: cover;
+}
+
+.regenerate {
+  position: absolute;
+  inset-inline-start: 50%;
+  bottom: var(--space-4);
+  min-height: var(--size-touch-target);
+  padding-inline: var(--space-6);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-label);
+  font-weight: 700;
+  line-height: var(--line-height-tight);
+  transform: translateX(-50%);
+  transition: background var(--duration-fast) var(--ease-standard);
+}
+
+.regenerate:hover:not(:disabled) {
+  background: var(--color-raised);
 }
 
 @keyframes pulse {

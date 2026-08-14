@@ -1,11 +1,14 @@
 import type { GenerationState } from '../../lib/generation/types';
 import styles from './result-frame.module.css';
 
+const ALT_PROMPT_MAX_LENGTH = 200;
+
 interface ResultFrameProps {
+  onRegenerate: () => void;
   state: GenerationState;
 }
 
-export function ResultFrame({ state }: ResultFrameProps) {
+export function ResultFrame({ onRegenerate, state }: ResultFrameProps) {
   if (state.status === 'loading') {
     return (
       <section aria-label="Generated image" className={styles.frame}>
@@ -22,13 +25,20 @@ export function ResultFrame({ state }: ResultFrameProps) {
   }
 
   if (state.status === 'success') {
+    const altPrompt = state.result.prompt.slice(0, ALT_PROMPT_MAX_LENGTH);
+
     return (
       <section aria-label="Generated image" className={styles.frame}>
-        <img
-          alt={`Generated image: ${state.result.prompt}`}
-          className={styles.image}
-          src={state.result.imageUrl}
-        />
+        <div className={styles.result}>
+          <img
+            alt={`Generated image: ${altPrompt}`}
+            className={styles.image}
+            src={state.result.imageUrl}
+          />
+          <button className={styles.regenerate} onClick={onRegenerate} type="button">
+            Regenerate
+          </button>
+        </div>
       </section>
     );
   }
