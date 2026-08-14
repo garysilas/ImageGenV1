@@ -1,7 +1,13 @@
 'use client';
 
 import { useEffect, useState, type ChangeEvent, type KeyboardEvent } from 'react';
-import { DEFAULT_IMAGE_SIZE, type GenerationState } from '../../lib/generation/types';
+import { GENERATION_FAILED_MESSAGE, MISSING_FAL_KEY_MESSAGE } from '../../lib/generation/messages';
+import {
+  DEFAULT_IMAGE_SIZE,
+  type GenerationOptions,
+  type GenerationResult,
+  type GenerationState,
+} from '../../lib/generation/types';
 import { validateGenerationRequest } from '../../lib/generation/validation';
 import { ExamplePromptChip } from './example-prompt-chip';
 import { PrimaryButton } from './primary-button';
@@ -24,6 +30,48 @@ function getInitialTheme(): Theme {
   }
 
   return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
+}
+
+function parseSuccessResponse(body: unknown, prompt: string): GenerationResult | undefined {
+  if (!isRecord(body) || !isRecord(body.options)) {
+    return undefined;
+  }
+
+  const { imageUrl, id, createdAt } = body;
+  const { size } = body.options;
+
+  if (
+    typeof imageUrl !== 'string' ||
+    typeof id !== 'string' ||
+    typeof createdAt !== 'string' ||
+    size !== DEFAULT_IMAGE_SIZE ||
+    imageUrl.length === 0
+  ) {
+    return undefined;
+  }
+
+  const options: GenerationOptions = { size };
+
+  return {
+    id,
+    prompt,
+    options,
+    status: 'success',
+    imageUrl,
+    createdAt,
+  };
+}
+
+function routeErrorMessage(body: unknown): string {
+  if (isRecord(body) && body.error === MISSING_FAL_KEY_MESSAGE) {
+    return MISSING_FAL_KEY_MESSAGE;
+  }
+
+  return GENERATION_FAILED_MESSAGE;
 }
 
 export function ImageGenShell() {
@@ -53,7 +101,65 @@ export function ImageGenShell() {
     }
   }
 
+  async function requestGeneration(trimmedPrompt: string, options: GenerationOptions) {
+    setState({ status: 'loading', prompt: trimmedPrompt, options });
+
+    let response: Response;
+
+    try {
+      response = await fetch('/api/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prompt: trimmedPrompt }),
+      });
+    } catch {
+      setState({
+        status: 'error',
+        prompt: trimmedPrompt,
+        options,
+        error: GENERATION_FAILED_MESSAGE,
+      });
+      return;
+    }
+
+    let body: unknown;
+
+    try {
+      body = await response.json();
+    } catch {
+      body = undefined;
+    }
+
+    if (!response.ok) {
+      setState({
+        status: 'error',
+        prompt: trimmedPrompt,
+        options,
+        error: routeErrorMessage(body),
+      });
+      return;
+    }
+
+    const result = parseSuccessResponse(body, trimmedPrompt);
+
+    if (!result) {
+      setState({
+        status: 'error',
+        prompt: trimmedPrompt,
+        options,
+        error: GENERATION_FAILED_MESSAGE,
+      });
+      return;
+    }
+
+    setState({ status: 'success', result });
+  }
+
   function handleSubmit() {
+    if (state.status === 'loading') {
+      return;
+    }
+
     const validation = validateGenerationRequest({ prompt });
 
     if (!validation.ok) {
@@ -66,7 +172,15 @@ export function ImageGenShell() {
       return;
     }
 
-    setState({ status: 'loading', prompt: validation.prompt, options: validation.options });
+    void requestGeneration(validation.prompt, validation.options);
+  }
+
+  function handleRegenerate() {
+    if (state.status !== 'success') {
+      return;
+    }
+
+    void requestGeneration(state.result.prompt, state.result.options);
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
@@ -90,7 +204,7 @@ export function ImageGenShell() {
           <h1 id="workspace-heading">Turn a thought into an image.</h1>
           <p>Describe a scene, mood, or subject. Your generation will take center stage here.</p>
         </div>
-        <ResultFrame state={state} />
+        <ResultFrame onRegenerate={handleRegenerate} state={state} />
         <PromptComposer
           disabled={isLoading}
           error={error}
