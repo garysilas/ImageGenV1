@@ -126,12 +126,15 @@ describe('POST /api/generate', () => {
   });
 
   it('returns a 502 without provider details when the provider fails', async () => {
+    const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
     generateImageMock.mockRejectedValue(new Error('provider exploded with prompt: a red apple'));
 
     const response = await postJson(JSON.stringify({ prompt: 'a red apple' }));
 
     expect(response.status).toBe(502);
     expect(await response.json()).toEqual({ error: GENERATION_FAILED_MESSAGE });
+    expect(consoleErrorSpy).toHaveBeenCalledWith('Image generation provider call failed:', 'Error');
+    consoleErrorSpy.mockRestore();
   });
 
   it('returns a 502 when the provider call times out', async () => {

@@ -187,14 +187,14 @@ save; adding persistence now would be building for a requirement that does not e
 
 **Links** (web verified during the Stage (c) landscape check):
 
-- OpenAI Images API guide: https://developers.openai.com/api/docs/guides/image-generation
-- OpenAI pricing: https://developers.openai.com/api/docs/pricing
-- Stability AI pricing: https://platform.stability.ai/pricing
-- Stability AI API reference: https://platform.stability.ai/docs/api-reference/
-- Replicate official models: https://replicate.com/docs/topics/models/official-models
-- Replicate Flux pricing: https://replicate.com/black-forest-labs/flux-pro#pricing
-- Google Imagen docs: https://ai.google.dev/gemini-api/docs/imagen
-- Vercel AI SDK, fal provider: https://ai-sdk.dev/providers/ai-sdk-providers/fal
-- Vercel AI SDK, image generation: https://ai-sdk.dev/docs/ai-sdk-core/image-generation
-- `@ai-sdk/fal` on npm: https://www.npmjs.com/package/@ai-sdk/fal
-- Node.js releases: https://nodejs.org/en/about/previous-releases
+- OpenAI Images API guide: <https://developers.openai.com/api/docs/guides/image-generation>
+- OpenAI pricing: <https://developers.openai.com/api/docs/pricing>
+- Stability AI pricing: <https://platform.stability.ai/pricing>
+- Stability AI API reference: <https://platform.stability.ai/docs/api-reference/>
+- Replicate official models: <https://replicate.com/docs/topics/models/official-models>
+- Replicate Flux pricing: <https://replicate.com/black-forest-labs/flux-pro#pricing>
+- Google Imagen docs: <https://ai.google.dev/gemini-api/docs/imagen>
+- Vercel AI SDK, fal provider: <https://ai-sdk.dev/providers/ai-sdk-providers/fal>
+- Vercel AI SDK, image generation: <https://ai-sdk.dev/docs/ai-sdk-core/image-generation>
+- `@ai-sdk/fal` on npm: <https://www.npmjs.com/package/@ai-sdk/fal>
+- Node.js releases: <https://nodejs.org/en/about/previous-releases>

@@ -9,13 +9,13 @@ _You are in charge. Every box below is a suggestion, not a gate: run any, skip a
 
 ## At a glance
 
-| #   | Feature                       | Phase      | Status      |
-| --- | ----------------------------- | ---------- | ----------- |
-| 1   | Stack & architecture          | Foundation | in-progress |
-| 2   | Coding standards & tooling    | Foundation | done        |
-| 3   | Data model                    | Foundation | done        |
-| 4   | Design system & UI foundation | Foundation | done        |
-| 5   | First real generation         | Slice 1    | in-progress |
+| #   | Feature                       | Phase      | Status |
+| --- | ----------------------------- | ---------- | ------ |
+| 1   | Stack & architecture          | Foundation | done   |
+| 2   | Coding standards & tooling    | Foundation | done   |
+| 3   | Data model                    | Foundation | done   |
+| 4   | Design system & UI foundation | Foundation | done   |
+| 5   | First real generation         | Slice 1    | done   |
 
 ## Foundations
 
@@ -68,7 +68,7 @@ Define the visual language, layout primitives, base components, and the main app
   - [x] Add accessible ImageGen components and shell states (AC-5, AC-6, AC-7, AC-8)
   - [x] Add component tests and run local checks (AC-1, AC-5, AC-7, AC-8)
 - [x] Verify it: `/check verify design system & UI foundation`
-- [ ] Test it: `/test design system & UI foundation`
+- [x] Test it: `/test design system & UI foundation`
 
 ## Slice 1: First real generation
 
@@ -87,17 +87,14 @@ The thinnest real thread: a prompt area, a call to the chosen image generation p
   - [x] Connect the composer, loading state, result frame, and Regenerate action to one client state flow (AC-1, AC-2, AC-3, AC-4, AC-6)
   - [x] Add validation, keyboard, accessibility, route, and mocked provider tests (AC-1, AC-5, AC-7)
 - [x] Verify it: `/check verify first real generation`
-- [ ] Test it: `/test first real generation`
+- [x] Test it: `/test first real generation`
 
-## Open product decisions
+## Resolved product decisions
 
-The following product and design decisions stay open until the named spec work:
-
-- Which image generation provider and API shape V1 will use. Resolves in `Stack & architecture`.
-- Which prompt controls the composer shows beyond a text prompt, such as aspect ratio or number of images. Resolves in `First real generation`.
-- Which actions the result viewer supports in V1, such as regenerate or copy prompt. Resolves in `First real generation`.
-- Whether V1 persists the current generation at all, and how it does so. Resolves in `Data model`.
-- The visual direction and component primitives for the interface. Resolves in `Design system & UI foundation`.
+- V1 uses one local Next.js app, fal.ai through the Vercel AI SDK, and no database. Recorded in `Stack & architecture`.
+- The composer accepts prompt text only. The result action is Regenerate. Recorded in `First real generation`.
+- The current prompt and result stay in browser memory only. Recorded in `Data model`.
+- The interface uses the quiet creative canvas direction and its defined base components. Recorded in `Design system & UI foundation`.
 
 ## Deferred
 

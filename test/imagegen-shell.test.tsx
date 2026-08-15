@@ -125,7 +125,7 @@ describe('ImageGen design foundation', () => {
     expect(composer.getAttribute('aria-describedby')).toBe('prompt-hint');
   });
 
-  it('submits a valid prompt with Command Enter and renders the loading state', async () => {
+  it('submits with Command Enter and disables generation controls while loading', async () => {
     const user = userEvent.setup();
     await renderShell();
     const composer = screen.getByLabelText('Describe the image you want to create');
@@ -137,6 +137,20 @@ describe('ImageGen design foundation', () => {
     expect((composer as HTMLTextAreaElement).disabled).toBe(true);
     expect(
       (screen.getByRole('button', { name: 'Creating image' }) as HTMLButtonElement).disabled
+    ).toBe(true);
+    expect(
+      (
+        screen.getByRole('button', {
+          name: 'A quiet glass cabin in a snow covered forest at blue hour',
+        }) as HTMLButtonElement
+      ).disabled
+    ).toBe(true);
+    expect(
+      (
+        screen.getByRole('button', {
+          name: 'A cinematic close up of a tomato plant after summer rain',
+        }) as HTMLButtonElement
+      ).disabled
     ).toBe(true);
   });
 
