@@ -25,11 +25,23 @@ npm run build
 
 # Lint
 npm run lint
+
+# Format check
+npm run format:check
+
+# Type check
+npm run typecheck
+
+# Unit and integration tests
+npm test
+
+# Browser tests
+npx playwright test
 ```
 
 ## Specs
 
-Stored in `docs/specs/`. Format: `docs/specs/NNNN-title.md`.
+Stored in `docs/specs/`. A spec is either `docs/specs/NNNN-title.md` or a directory with `index.md`.
 
 ## Rules
 
@@ -41,7 +53,9 @@ Stored in `docs/specs/`. Format: `docs/specs/NNNN-title.md`.
 - Accessibility baseline (WCAG AA): base components handle focus and keyboard.
 - Linting and formatting: ESLint (`eslint-config-next`, already installed) plus Prettier for formatting.
 - Pre-commit checks: lint, format, and typecheck on every commit.
-- Testing gate: unit and integration tests with a framework (Vitest), added when the runner is set up (`/test`).
+- Testing: Vitest with Testing Library runs unit and integration tests from `test/`; Playwright runs Chromium browser tests from `e2e/`. Their configuration lives in `vitest.config.mjs` and `playwright.config.ts`.
+- Generation V1 contract: `POST /api/generate` accepts a prompt only, limits it to 1000 characters, and generates a fixed 1024x1024 image through `fal-ai/flux/schnell`.
+- Provider calls time out after 30 seconds with no retry. Keep the current prompt and result in browser memory only.
 - Continuous integration: not yet set up; local checks only for now.
 
 ## Git
